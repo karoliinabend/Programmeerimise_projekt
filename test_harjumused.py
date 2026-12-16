@@ -1,9 +1,14 @@
-"""Harjumuste jälgija testid. Käivitada Thonnys samas kaustas, kus on harjumused.py."""
+"""
+Harjumuste jälgija testid. Käivitada Thonnys samas kaustas, kus on harjumused_lopp.py.
+Testifaili on vaja, et automaatselt kontrollida, kas kuupäevad arvutatakse õigesti. 
+Kõige olulisem on, et nädal algaks esmaspäevast ja et kuu vahetus, aastavahetus ning eri pikkusega kuud (ka liigaasta veebruar) töötaksid.
+Käsitsi testides peaks iga juhtumi jaoks ootama õiget kuupäeva või kella muutma. Testifail kontrollib kõik need juhtumid ühe klõpsuga ära.
+"""
 
 import unittest
 from datetime import date
 
-import harjumused as h
+import harjumused_lopp as h
 
 
 class Testid(unittest.TestCase):
