@@ -55,7 +55,9 @@ JUHEND = (
     "Muudatused salvestuvad automaatselt."
 )
 
+# JSON-faili asukoht: programmiga samas kaustas
 FAIL = Path(__file__).resolve().parent / "harjumused.json"
+
 
 
 def loe_andmed():
@@ -84,6 +86,7 @@ def leia_kuu_päevad(aasta, kuu):
     return [date(aasta, kuu, päev) for päev in range(1, päevi + 1)]
 
 
+# Vahetab kuud edasi või tagasi (ka üle aastavahetuse)
 def nihuta_kuud(aasta, kuu, samm):
     """Liigub samm kuu võrra edasi (+) või tagasi (-), arvestades aastavahetust."""
     indeks = aasta * 12 + (kuu - 1) + samm
@@ -114,24 +117,27 @@ def värvi_nupp(nupp, tume):
     nupp.itemconfigure("tekst", fill="white" if tume else TEKST)
 
 
+# Programmi põhifunktsioon
 def main():
+# Loeme andmed ja jätame meelde valitud vaate ning kuu
     harjumused = loe_andmed()
     olek = {"vaade": "nädal", "aasta": date.today().year, "kuu": date.today().month}
 
-    # Aken, pealkiri ja sissejuhatav lause
+# Loome akna ja määrame selle suuruse ning tausta
     aken = tk.Tk()
     aken.title("Minu harjumused")
     aken.geometry("1080x640")
     aken.resizable(False, False)
     aken.configure(bg=TAUST, padx=24, pady=20)
-
+        
+# Pealkiri ja sissejuhatav lause
     päis = tk.Frame(aken, bg=TAUST)
     päis.pack(fill="x")
     tk.Label(päis, text="Minu harjumused", font=(FONT, 26, "bold"), fg=PEAMINE, bg=TAUST).pack(side="left")
     tk.Label(aken, text="Lisa endale soovitud harjumus ja märgi, millistel päevadel selle täitsid.",
              font=(FONT, 12), fg=NÕRK, bg=TAUST).pack(anchor="w", pady=(10, 20))
 
-    # Uue harjumuse lahter (ümara äärega) ja teade
+# Uue harjumuse lahter (ümara äärega) ja teade
     lisamise_rida = tk.Frame(aken, bg=TAUST)
     lisamise_rida.pack(fill="x")
     tk.Label(lisamise_rida, text="Uus harjumus:", font=(FONT, 12), fg=TEKST, bg=TAUST).pack(side="left")
@@ -142,17 +148,18 @@ def main():
     lahter.create_window(12, 17, window=sisestus, anchor="w", width=306)
     teade = tk.Label(lisamise_rida, text="", font=(FONT, 12), fg=PEAMINE, bg=TAUST)
 
-    # Vaate nupud ja kuu nooled
+# Vaate rida: silt "Vaade:" ning koht kuu noolte ja kuu nime jaoks
     vaate_rida = tk.Frame(aken, bg=TAUST)
     vaate_rida.pack(fill="x", pady=12)
     tk.Label(vaate_rida, text="Vaade:", font=(FONT, 12), fg=TEKST, bg=TAUST).pack(side="left", padx=(0, 10))
     kuu_rida = tk.Frame(vaate_rida, bg=TAUST)
     kuu_silt = tk.Label(kuu_rida, font=(FONT, 14, "bold"), fg=PEAMINE, bg=TAUST, width=16)
 
-    # Kogu tabel joonistatakse ühele lõuendile
+# Lõuend, kuhu kogu tabel joonistatakse
     tabel = tk.Canvas(aken, bg=TAUST, highlightthickness=0)
     tabel.pack(fill="both", expand=True)
 
+# Salvestab andmed ja joonistab tabeli uuesti
     def salvesta_ja_kuva():
         salvesta_andmed(harjumused)
         kuva_tabel()
@@ -165,7 +172,9 @@ def main():
             harjumused[nimi].append(päev)
         salvesta_ja_kuva()
 
+# Muudab harjumuse nime
     def muuda_nime(nimi):
+        # Küsime uut nime ja kontrollime, et see sobib
         uus = simpledialog.askstring("Muuda nime", "Harjumuse uus nimi:", initialvalue=nimi, parent=aken)
         if not uus or not uus.strip() or uus.strip() in harjumused:
             return
@@ -175,6 +184,7 @@ def main():
         harjumused.update(uued)
         salvesta_ja_kuva()
 
+# Kustutab harjumuse pärast kinnitust
     def kustuta(nimi):
         if messagebox.askyesno("Kustuta harjumus", f"Kas kustutada harjumus „{nimi}“?", parent=aken):
             del harjumused[nimi]
@@ -195,6 +205,7 @@ def main():
         värvi_nupp(nädala_nupp, not kuuvaade)
         värvi_nupp(kuu_nupp, kuuvaade)
 
+        # Valime vaate järgi päevad ja ruutude suuruse
         if kuuvaade:
             päevad = leia_kuu_päevad(olek["aasta"], olek["kuu"])
             kuu_silt.configure(text=f"{KUUD[olek['kuu'] - 1]} {olek['aasta']}")
@@ -205,7 +216,7 @@ def main():
             kuu_rida.pack_forget()
             samm, laius, x0 = 48, 36, 220
 
-        # Päiserida
+        # Päiserida: kuupäevad ja nädalapäevad, tänane päev esile tõstetud
         tabel.create_text(0, 20, text="Harjumus", anchor="w", font=(FONT, 11, "bold"), fill=NÕRK)
         for j, päev in enumerate(päevad):
             x = x0 + j * samm
@@ -223,6 +234,7 @@ def main():
             y = 64 + i * 50
             tabel.create_text(0, y + 12, text=nimi, anchor="w", font=(FONT, 13), fill=TEKST,
                               width=x0 - 10)
+        # Päevaruudud: märgitud on tume, tulevikupäeva ei saa klõpsata
             täidetud = 0
             for j, päev in enumerate(päevad):
                 x = x0 + j * samm
@@ -241,11 +253,14 @@ def main():
             nupp_tabelis(x_kokku + 50, y - 1, "Muuda", lambda n=nimi: muuda_nime(n))
             nupp_tabelis(x_kokku + 122, y - 1, "Kustuta", lambda n=nimi: kustuta(n))
 
+        # Vihje, kui harjumusi veel pole
         if not harjumused:
             tabel.create_text(0, 70, text="Harjumusi pole veel lisatud.", anchor="w",
                               font=(FONT, 12), fill=NÕRK)
-
+                
+    # Lisab uue harjumuse (nupu või Enteriga)
     def lisa_harjumus(sündmus=None):
+        # Kontrollime nime ja lisame harjumuse
         nimi = sisestus.get().strip()
         if not nimi:
             teade.configure(text="Kirjuta kõigepealt harjumuse nimi.")
@@ -256,18 +271,22 @@ def main():
             sisestus.delete(0, tk.END)
             teade.configure(text="")
             salvesta_ja_kuva()
+        # Näitame teadet nupu kõrval
         teade.pack(side="left", padx=10)
 
+# Vahetab nädala- ja kuuvaate vahel
     def vali_vaade(vaade):
         olek["vaade"] = vaade
         kuva_tabel()
 
+# Liigub eelmisse või järgmisse kuusse, aga mitte tulevikku
     def muuda_kuud(samm):
         aasta, kuu = nihuta_kuud(olek["aasta"], olek["kuu"], samm)
         if (aasta, kuu) <= (date.today().year, date.today().month):  # tulevikku ei lähe
             olek["aasta"], olek["kuu"] = aasta, kuu
             kuva_tabel()
-
+                
+# Avab juhendiakna
     def näita_juhendit():
         juhend = tk.Toplevel(aken, bg=TAUST, padx=24, pady=20)
         juhend.title("Kasutusjuhend")
@@ -275,24 +294,29 @@ def main():
         tk.Label(juhend, text=JUHEND, font=(FONT, 12), fg=TEKST, bg=TAUST, justify="left").pack(pady=12)
         ümar_nupp(juhend, "OK", juhend.destroy, 90).pack()
 
-    # Nupud
+    # Juhendi ja lisamise nupp; Enter lisab samuti harjumuse
     ümar_nupp(päis, "Juhend", näita_juhendit, 90).pack(side="right")
     ümar_nupp(lisamise_rida, "Lisa harjumus", lisa_harjumus, 130, tume=True).pack(side="left")
     sisestus.bind("<Return>", lisa_harjumus)
+# Nädal/Kuu nupud
     nädala_nupp = ümar_nupp(vaate_rida, "Nädal", lambda: vali_vaade("nädal"), 80)
     nädala_nupp.pack(side="left")
     kuu_nupp = ümar_nupp(vaate_rida, "Kuu", lambda: vali_vaade("kuu"), 80)
     kuu_nupp.pack(side="left", padx=6)
+# Kuu nooled ja kuu nimi
     ümar_nupp(kuu_rida, "‹", lambda: muuda_kuud(-1), 36).pack(side="left")
     kuu_silt.pack(side="left")
     ümar_nupp(kuu_rida, "›", lambda: muuda_kuud(1), 36).pack(side="left")
+# Märkus akna allosas
     tk.Label(aken, text="Muudatused salvestuvad automaatselt.", font=(FONT, 12), fg=NÕRK,
              bg=TAUST).pack(anchor="w")
 
+# Joonistame tabeli, paneme kursori lahtrisse ja käivitame akna
     kuva_tabel()
     sisestus.focus_set()
     aken.mainloop()
 
 
+# Programm käivitub ainult siis, kui faili avatakse otse (mitte testifailist)
 if __name__ == "__main__":
     main()
