@@ -1,4 +1,4 @@
-"""Harjumuste jälgija – projekti beetaversioon.
+"""Harjumuste jälgija – projekti lõppversioon.
 
 Autorid: Karoliina Bend, Sabina Sumštšenko
 Eesmärk: jälgida harjumuste täitmist käesoleva nädala või terve kuu jooksul.
