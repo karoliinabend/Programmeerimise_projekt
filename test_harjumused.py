@@ -1,4 +1,4 @@
-"""Harjumuste jälgija testid. Käivita Thonnys samas kaustas, kus on harjumused.py."""
+"""Harjumuste jälgija testid. Käivitada Thonnys samas kaustas, kus on harjumused.py."""
 
 import unittest
 from datetime import date
